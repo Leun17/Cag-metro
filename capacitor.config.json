@@ -1,0 +1,11 @@
+{
+  "appId": "com.leun.cagometro",
+  "appName": "Cagómetro",
+  "webDir": "www",
+  "backgroundColor": "#1a120b",
+  "android": {
+    "backgroundColor": "#1a120b",
+    "webContentsDebuggingEnabled": false,
+    "allowMixedContent": false
+  }
+}
