@@ -140,8 +140,13 @@ function ultimos(){const rs=db.regs.slice(-5).reverse();if(!rs.length)return '<d
 
 // ===== Liga (códigos) =====
 const b64e=s=>btoa(unescape(encodeURIComponent(s))),b64d=s=>decodeURIComponent(escape(atob(s)));
-const miCodigo=()=>'CAGOMETRO:'+b64e(JSON.stringify(misStats()));
-function leerCodigo(t){const m=String(t||'').match(/CAGOMETRO:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const o=JSON.parse(b64d(m[1]));if(o.v!==1||!o.id)throw 0;
+const n36=x=>Math.max(0,Math.round(+x||0)).toString(36),f36=f=>(+String(f).replace(/-/g,'')).toString(36),d36=x=>{const y=String(parseInt(x,36));return y.length===8?y.slice(0,4)+'-'+y.slice(4,6)+'-'+y.slice(6):''};
+function miCodigo(){const o=misStats(),r=x=>[x.c,x.m,x.p].map(n36).join('-');
+  return 'CG2.'+[o.id,encodeURIComponent(o.n).replace(/\./g,'%2E'),f36(o.f),f36(o.sem),r(o.s),r(o.me),r(o.to),n36(o.r),n36(o.lg)].join('.')}
+function cg2(t){const m=String(t||'').match(/CG2\.([A-Za-z0-9.%_~*!'()-]+)/);if(!m)return null;const p=m[1].split('.');if(p.length<9)throw 0;
+  const r=x=>{const [c,mm,pp]=(x||'').split('-').map(v=>parseInt(v||'0',36)||0);return {c,m:mm,p:pp}},f=d36(p[2])||hoy();
+  return 'CAGOMETRO:'+b64e(JSON.stringify({v:1,id:p[0],n:decodeURIComponent(p[1]),f,sem:d36(p[3]),mes:f.slice(0,7),s:r(p[4]),me:r(p[5]),to:r(p[6]),r:parseInt(p[7],36)||0,lg:parseInt(p[8],36)||0}))}
+function leerCodigo(t){const v2=cg2(t);if(v2)t=v2;const m=String(t||'').match(/CAGOMETRO:([A-Za-z0-9+/=]+)/);if(!m)throw 0;const o=JSON.parse(b64d(m[1]));if(o.v!==1||!o.id)throw 0;
   const n=(x,mx=1e7)=>{x=+x;return isFinite(x)?Math.max(0,Math.min(mx,Math.round(x))):0},rs=x=>({c:n(x&&x.c,1e5),m:n(x&&x.m,1e5),p:n(x&&x.p)});
   return {id:String(o.id).replace(/[^a-z0-9]/gi,'').slice(0,12),n:String(o.n||'Compa').slice(0,20),f:/^\d{4}-\d{2}-\d{2}$/.test(o.f)?o.f:hoy(),sem:String(o.sem||'').slice(0,10),mes:String(o.mes||'').slice(0,7),s:rs(o.s),me:rs(o.me),to:rs(o.to),r:n(o.r,1e4),lg:n(o.lg,100)}}
 async function compartirCodigo(){const t=`🚽 ¡Te reto en el Cagómetro! 💩\nPega este código en la app (pestaña Liga):\n\n${miCodigo()}`;const C=window.Capacitor;
@@ -155,7 +160,7 @@ function tabla(per){const me=misStats(),k=per==='semana'?'s':per==='mes'?'me':'t
 function posicion(){return tabla('semana').findIndex(x=>x.yo)+1}
 function vLiga(){const t=tabla(S.per),cmax=t.slice().sort((a,b)=>b.v.c-a.v.c)[0],mmax=t.slice().sort((a,b)=>b.v.m-a.v.m)[0],ult=t[t.length-1];
   return `<h1>🏆 Liga del Trono</h1><div class="mut" style="font-size:13px;margin:4px 0 12px">Compártanse sus códigos por WhatsApp para actualizar el ranking</div>
-  <div class="row" style="margin-bottom:12px"><button class="btn" onclick="compartirCodigo()">📤 Mandar mi código</button><button class="btn gris" onclick="modal('<h2>📥 Pegar código de un compa</h2><textarea id=cod rows=4 style=margin-top:12px placeholder=&quot;Pega aquí el mensaje (CAGOMETRO:…)&quot;></textarea><button class=btn style=margin-top:12px onclick=agregarCompa()>Agregar a mi liga</button>')">📥 Pegar código</button></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn" onclick="compartirCodigo()">📤 Mandar mi código</button><button class="btn gris" onclick="modal('<h2>📥 Pegar código de un compa</h2><textarea id=cod rows=4 style=margin-top:12px placeholder=&quot;Pega aquí el mensaje (CG2.…)&quot;></textarea><button class=btn style=margin-top:12px onclick=agregarCompa()>Agregar a mi liga</button>')">📥 Pegar código</button></div>
   <div class="chips" style="margin-bottom:12px">${[['semana','Esta semana'],['mes','Este mes'],['todo','Histórico']].map(([k,n])=>`<button class="${S.per===k?'on':''}" onclick="S.per='${k}';render()">${n}</button>`).join('')}</div>
   ${t.length>1?`<div class="card" style="background:linear-gradient(135deg,#4a3410,#2a1c0c);border-color:#6b4c1a"><b>🎖️ Títulos ${S.per==='semana'?'de la semana':S.per==='mes'?'del mes':'históricos'}</b>
    ${[['rey','Rey del Trono',t[0]],['fabrica','Fábrica Humana',cmax],['hamster','Vejiga de Hámster',mmax],['tortuga','El Estreñido',ult]].filter(x=>x[2]&&(x[0]!=='tortuga'||t.length>2)).map(([e,n,x])=>`<div class="row" style="margin-top:8px"><img src="img/t_${e}.webp" alt="" style="width:44px;height:44px;object-fit:contain"><span class="grow">${n}</span><b>${esc(x.yo?'Tú':x.n)}</b></div>`).join('')}</div>`:''}
